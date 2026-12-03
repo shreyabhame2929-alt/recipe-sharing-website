@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recipe Categories</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fff8f0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e65c00;
+        }
+
+        .search-box {
+            text-align: center;
+            margin: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            margin: 5px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-card {
+            background: white;
+            padding: 20px;
+            width: 200px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px #ddd;
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .recipes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .recipe-card {
+            background: white;
+            padding: 15px;
+            width: 220px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px #ddd;
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #ff7043;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e64a19;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🍽 Recipe Categories</h1>
+
+    <div class="search-box">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search recipes..."
+               onkeyup="searchRecipes()">
+
+        <select id="categoryFilter" onchange="filterRecipes()">
+            <option value="all">All Categories</option>
+            <option value="Indian">Indian</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Italian">Italian</option>
+        </select>
+
+        <select id="sortFilter" onchange="sortRecipes()">
+            <option value="default">Sort By</option>
+            <option value="rating">Highest Rating</option>
+            <option value="popularity">Most Popular</option>
+        </select>
+
+    </div>
+
+    <h2 style="text-align:center;">Explore Categories</h2>
+
+    <div class="categories">
+
+        <div class="category-card">
+            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe"
+                 alt="Indian Food">
+            <h3>Indian</h3>
+            <button onclick="selectCategory('Indian')">
+                Explore
+            </button>
+        </div>
+
+        <div class="category-card">
+            <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d"
+                 alt="Chinese Food">
+            <h3>Chinese</h3>
+            <button onclick="selectCategory('Chinese')">
+                Explore
+            </button>
+        </div>
+
+        <div class="category-card">
+            <img src="https://images.unsplash.com/photo- pasta"
+                 alt="Italian Food">
+            <h3>Italian</h3>
+            <button onclick="selectCategory('Italian')">
+                Explore
+            </button>
+        </div>
+
+    </div>
+
+    <h2 style="text-align:center;">Available Recipes</h2>
+
+    <div class="recipes" id="recipeContainer">
+
+        <div class="recipe-card"
+             data-name="Paneer Butter Masala"
+             data-category="Indian"
+             data-rating="4.8"
+             data-popularity="95">
+
+            <h3>Paneer Butter Masala</h3>
+            <p>Category: Indian</p>
+            <p>⭐ 4.8</p>
+        </div>
+
+        <div class="recipe-card"
+             data-name="Veg Fried Rice"
+             data-category="Chinese"
+             data-rating="4.5"
+             data-popularity="85">
+
+            <h3>Veg Fried Rice</h3>
+            <p>Category: Chinese</p>
+            <p>⭐ 4.5</p>
+        </div>
+
+        <div class="recipe-card"
+             data-name="Pizza"
+             data-category="Italian"
+             data-rating="4.9"
+             data-popularity="98">
+
+            <h3>Pizza</h3>
+            <p>Category: Italian</p>
+            <p>⭐ 4.9</p>
+        </div>
+
+        <div class="recipe-card"
+             data-name="Masala Dosa"
+             data-category="Indian"
+             data-rating="4.6"
+             data-popularity="90">
+
+            <h3>Masala Dosa</h3>
+            <p>Category: Indian</p>
+            <p>⭐ 4.6</p>
+        </div>
+
+    </div>
+
+    <script src="search.js"></script>
+
+</body>
+</html>
