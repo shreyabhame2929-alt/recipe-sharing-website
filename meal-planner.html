@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meal Planner</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+        }
+        li {
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🍽️ Meal Planner</h1>
+
+    <select id="day">
+        <option>Monday</option>
+        <option>Tuesday</option>
+        <option>Wednesday</option>
+        <option>Thursday</option>
+        <option>Friday</option>
+        <option>Saturday</option>
+        <option>Sunday</option>
+    </select>
+
+    <select id="meal">
+        <option>Breakfast</option>
+        <option>Lunch</option>
+        <option>Dinner</option>
+    </select>
+
+    <input type="text" id="recipe" placeholder="Recipe name">
+    <button onclick="addMeal()">Add Meal</button>
+
+    <h3>My Meal Plan</h3>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    let meals = JSON.parse(localStorage.getItem("meals")) || [];
+
+    function displayMeals() {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        meals.forEach((item, index) => {
+            let li = document.createElement("li");
+            li.textContent = item.day + " - " + item.meal + " - " + item.recipe + " ";
+
+            let btn = document.createElement("button");
+            btn.textContent = "Delete";
+            btn.onclick = () => deleteMeal(index);
+
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+    }
+
+    function addMeal() {
+        let day = document.getElementById("day").value;
+        let meal = document.getElementById("meal").value;
+        let recipe = document.getElementById("recipe").value.trim();
+
+        if (recipe === "") {
+            alert("Please enter a recipe name");
+            return;
+        }
+
+        meals.push({day, meal, recipe});
+        localStorage.setItem("meals", JSON.stringify(meals));
+
+        document.getElementById("recipe").value = "";
+        displayMeals();
+    }
+
+    function deleteMeal(index) {
+        meals.splice(index, 1);
+        localStorage.setItem("meals", JSON.stringify(meals));
+        displayMeals();
+    }
+
+    displayMeals();
+</script>
+</body>
+</html>
