@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookShare Login</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fbf8f1;color:#252b27}
+header{background:white;padding:16px 8%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;color:#34785a}
+nav a{margin-left:15px;text-decoration:none;color:#34785a;font-weight:bold}
+.container{max-width:420px;margin:70px auto;padding:20px}
+.card{background:white;padding:30px;border-radius:15px;box-shadow:0 5px 20px #0001}
+h1{margin-top:0}
+label{display:block;font-weight:bold;margin-top:18px}
+input{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin-top:7px;font-size:16px}
+button{width:100%;padding:12px;margin-top:22px;background:#34785a;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{background:#23543e}
+p{color:#68736c}
+a{color:#34785a}
+@media(max-width:500px){.container{margin:30px auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CookShare</div>
+  <nav>
+    <a href="reviews.html">Reviews</a>
+    <a href="register.html">Register</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Welcome Back!</h1>
+    <p>Login to write and manage your recipe reviews.</p>
+
+    <form id="loginForm">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" required autocomplete="email">
+
+      <label for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password">
+
+      <button type="submit">Login</button>
+    </form>
+
+    <p>Don't have an account? <a href="register.html">Register here</a></p>
+  </div>
+</div>
+
+<script>
+const USERS_KEY = "cookshare_member5_demo_users_v1";
+const SESSION_KEY = "cookshare_member5_session_v1";
+
+document.getElementById("loginForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+
+  let users = [];
+
+  try {
+    users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+  } catch {
+    alert("Could not read saved accounts.");
+    return;
+  }
+
+  const user = users.find(u =>
+    u.email === email && u.password === password
+  );
+
+  if (!user) {
+    alert("Incorrect email or password.");
+    return;
+  }
+
+  localStorage.setItem(SESSION_KEY, JSON.stringify({
+    email: user.email
+  }));
+
+  alert("Login successful!");
+  location.href = "reviews.html";
+});
+</script>
+</body>
+</html>
