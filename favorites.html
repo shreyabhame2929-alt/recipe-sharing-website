@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Favorite Recipes</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            padding: 30px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+        li {
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>❤️ Favorite Recipes</h1>
+
+    <input type="text" id="recipe" placeholder="Enter recipe name">
+    <button onclick="addFavorite()">Add Favorite</button>
+
+    <h3>My Favorites</h3>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    function displayFavorites() {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        favorites.forEach((recipe, index) => {
+            let li = document.createElement("li");
+            li.textContent = recipe + " ";
+
+            let btn = document.createElement("button");
+            btn.textContent = "Delete";
+            btn.onclick = () => deleteFavorite(index);
+
+            li.appendChild(btn);
+            list.appendChild(li);
+        });
+    }
+
+    function addFavorite() {
+        let recipe = document.getElementById("recipe").value.trim();
+
+        if (recipe === "") {
+            alert("Please enter a recipe name");
+            return;
+        }
+
+        favorites.push(recipe);
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+
+        document.getElementById("recipe").value = "";
+        displayFavorites();
+    }
+
+    function deleteFavorite(index) {
+        favorites.splice(index, 1);
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        displayFavorites();
+    }
+
+    displayFavorites();
+</script>
+</body>
+</html>
