@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Ratings & Reviews</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fbf8f1;color:#252b27}
+header{background:white;padding:16px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd}
+.logo{font-size:22px;font-weight:bold;color:#34785a}
+nav a{margin-left:15px;text-decoration:none;color:#34785a;font-weight:bold}
+main{max-width:850px;margin:30px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:15px;margin-bottom:20px;border:1px solid #e2e7e1}
+h1,h2{margin-top:0}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font:inherit;margin:6px 0 15px}
+textarea{resize:vertical}
+button{padding:10px 15px;border:0;border-radius:8px;background:#34785a;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#23543e}
+.secondary{background:#edf3ed;color:#23543e}
+.danger{background:#b83232}
+.stars{color:#e4a72e;font-size:24px}
+.star{background:none;color:#bbb;font-size:30px;padding:0 3px}
+.star.active{color:#e4a72e}
+.review{border:1px solid #ddd;padding:15px;border-radius:10px;margin:12px 0}
+.review-head{display:flex;justify-content:space-between;gap:12px}
+small{color:#68736c}
+@media(max-width:550px){header{padding:14px;flex-wrap:wrap}nav a{margin-left:8px}main{margin:15px auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CookShare</div>
+  <nav>
+    <a href="reviews.html">Reviews</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+  </nav>
+</header>
+
+<main>
+  <section class="card">
+    <h1>Recipe Ratings & Reviews</h1>
+    <p>Share your cooking experience and help others discover recipes.</p>
+    <h2 id="average">No ratings yet</h2>
+    <div class="stars" id="averageStars">☆☆☆☆☆</div>
+    <small id="count">0 reviews</small>
+  </section>
+
+  <section class="card">
+    <h2 id="formTitle">Write a Review</h2>
+    <p id="loginMessage"></p>
+
+    <form id="reviewForm">
+      <label>Review Title</label>
+      <input id="title" maxlength="80" required placeholder="e.g. Easy and delicious">
+
+      <label>Your Rating</label>
+      <div id="ratingPicker">
+        <button type="button" class="star" data-rating="1">★</button>
+        <button type="button" class="star" data-rating="2">★</button>
+        <button type="button" class="star" data-rating="3">★</button>
+        <button type="button" class="star" data-rating="4">★</button>
+        <button type="button" class="star" data-rating="5">★</button>
+      </div>
+      <p id="ratingLabel">Choose your rating</p>
+
+      <label>Your Review</label>
+      <textarea id="reviewText" rows="5" maxlength="1200"
+        required placeholder="Write your experience..."></textarea>
+
+      <button type="submit" id="submitBtn">Post Review</button>
+      <button type="button" class="secondary" id="cancelBtn" hidden>Cancel Edit</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Customer Reviews</h2>
+    <label>Sort Reviews</label>
+    <select id="sort">
+      <option value="newest">Newest First</option>
+      <option value="highest">Highest Rated</option>
+      <option value="lowest">Lowest Rated</option>
+    </select>
+    <div id="reviewsList"></div>
+  </section>
+</main>
+
+<script>
+const USERS_KEY = "cookshare_member5_demo_users_v1";
+const REVIEWS_KEY = "cookshare_member5_reviews_v1";
+const SESSION_KEY = "cookshare_member5_session_v1";
+
+let users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+let reviews = JSON.parse(localStorage.getItem(REVIEWS_KEY) || "[]");
+let currentUser = null;
+let rating = 0;
+let editingId = null;
+
+try {
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+  if (session) {
+    currentUser = users.find(u => u.email === session.email) || null;
+  }
+} catch {}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  }[char]));
+}
+
+function saveReviews() {
+  localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+}
+
+function stars(value) {
+  return "★".repeat(value) + "☆".repeat(5-value);
+}
+
+function updateRating() {
+  document.querySelectorAll("[data-rating]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      Number(button.dataset.rating) <= rating
+    );
+  });
+
+  document.getElementById("ratingLabel").textContent =
+    rating ? rating + " out of 5 stars" : "Choose your rating";
+}
+
+function renderReviews() {
+  const list = [...reviews];
+  const sort = document.getElementById("sort").value;
+
+  if (sort === "highest") list.sort((a,b) => b.rating-a.rating);
+  if (sort === "lowest") list.sort((a,b) => a.rating-b.rating);
+  if (sort === "newest") list.sort((a,b) => b.date-a.date);
+
+  const total = reviews.length;
+  const average = total
+    ? reviews.reduce((sum,r) => sum+r.rating,0)/total
+    : 0;
+
+  document.getElementById("average").textContent =
+    total ? average.toFixed(1) + " / 5" : "No ratings yet";
+
+  document.getElementById("averageStars").textContent =
+    total ? stars(Math.round(average)) : "☆☆☆☆☆";
+
+  document.getElementById("count").textContent =
+    total + (total === 1 ? " review" : " reviews");
+
+  const box = document.getElementById("reviewsList");
+
+  if (!list.length) {
+    box.innerHTML = "<p>No reviews yet. Be the first to review!</p>";
+    return;
+  }
+
+  box.innerHTML = list.map(r => `
+    <article class="review">
+      <div class="review-head">
+        <div>
+          <strong>${escapeHTML(r.title)}</strong><br>
+          <small>By ${escapeHTML(r.name)}</small>
+        </div>
+        <span class="stars">${stars(r.rating)}</span>
+      </div>
+      <p>${escapeHTML(r.text)}</p>
+      <small>${new Date(r.date).toLocaleDateString()}</small>
+
+      ${currentUser && currentUser.email === r.email ? `
+        <p>
+          <button class="secondary" data-edit="${r.id}">Edit</button>
+          <button class="danger" data-delete="${r.id}">Delete</button>
+        </p>
+      ` : ""}
+    </article>
+  `).join("");
+}
+
+document.getElementById("ratingPicker").addEventListener("click", event => {
+  const button = event.target.closest("[data-rating]");
+  if (!button) return;
+
+  rating = Number(button.dataset.rating);
+  updateRating();
+});
+
+document.getElementById("reviewForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    alert("Please login before posting a review.");
+    location.href = "login.html";
+    return;
+  }
+
+  if (!rating) {
+    alert("Please select a star rating.");
+    return;
+  }
+
+  const title = document.getElementById("title").value.trim();
+  const text = document.getElementById("reviewText").value.trim();
+
+  const oldReview = reviews.find(r => r.id === editingId);
+
+  const review = {
+    id: editingId || Date.now().toString(),
+    title,
+    text,
+    rating,
+    name: currentUser.name,
+    email: currentUser.email,
+    date: oldReview ? oldReview.date : Date.now()
+  };
+
+  if (editingId) {
+    reviews = reviews.map(r => r.id === editingId ? review : r);
+  } else {
+    reviews.unshift(review);
+  }
+
+  saveReviews();
+  resetForm();
+  renderReviews();
+  alert("Review saved successfully!");
+});
+
+function resetForm() {
+  editingId = null;
+  rating = 0;
+  document.getElementById("reviewForm").reset();
+  document.getElementById("formTitle").textContent = "Write a Review";
+  document.getElementById("submitBtn").textContent = "Post Review";
+  document.getElementById("cancelBtn").hidden = true;
+  updateRating();
+}
+
+document.getElementById("cancelBtn").addEventListener("click", resetForm);
+
+document.getElementById("reviewsList").addEventListener("click", event => {
+  const edit = event.target.closest("[data-edit]");
+  const del = event.target.closest("[data-delete]");
+
+  if (edit) {
+    const review = reviews.find(r => r.id === edit.dataset.edit);
+    if (!review) return;
+
+    editingId = review.id;
+    rating = review.rating;
+
+    document.getElementById("title").value = review.title;
+    document.getElementById("reviewText").value = review.text;
+    document.getElementById("formTitle").textContent = "Edit Review";
+    document.getElementById("submitBtn").textContent = "Update Review";
+    document.getElementById("cancelBtn").hidden = false;
+
+    updateRating();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  if (del) {
+    const id = del.dataset.delete;
+    const review = reviews.find(r => r.id === id);
+
+    if (!review || !confirm("Delete this review?")) return;
+
+    reviews = reviews.filter(r => r.id !== id);
+    saveReviews();
+    renderReviews();
+  }
+});
+
+document.getElementById("sort").addEventListener("change", renderReviews);
+
+document.getElementById("loginMessage").textContent = currentUser
+  ? "Logged in as " + currentUser.name
+  : "Login required to submit a review.";
+
+renderReviews();
+updateRating();
+</script>
+</body>
+</html>
