@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recipe Upload</title>
+<style>
+:root{--green:#34785a;--dark:#23543e;--bg:#fbf8f1;--line:#e2e7e1;--muted:#68736c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#252b27;font:16px/1.5 system-ui,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px 20px}.nav{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;color:var(--dark)}.brand span{color:#d36d82}
+main{max-width:900px;margin:30px auto;padding:0 18px}.intro{margin-bottom:22px}h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 8px}p{color:var(--muted)}
+a.btn,button{border:0;border-radius:10px;padding:10px 15px;background:var(--green);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}button:hover,a.btn:hover{background:var(--dark)}button.secondary{background:#edf3ed;color:var(--dark)}button.danger{background:#fbe8e8;color:#9c2d2d}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.field{margin-bottom:15px}.full{grid-column:1/-1}label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}input,textarea{width:100%;border:1px solid #d7dfd8;border-radius:10px;padding:11px 12px;background:#fff;color:#252b27;font:inherit}textarea{min-height:110px;resize:vertical}.help{font-size:.82rem;margin:5px 0 0;color:var(--muted)}.preview{display:none;max-width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}.saved{margin-top:22px}.saved h2{margin-top:0}.saved-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.saved-row img{width:60px;height:60px;object-fit:cover;border-radius:9px}.saved-row .info{flex:1;min-width:0}.saved-row strong{display:block;overflow-wrap:anywhere}.saved-row small{color:var(--muted)}.saved-row button{padding:7px 10px;font-size:.88rem}.empty{padding:18px;border:1px dashed #cdd8ce;border-radius:12px;color:var(--muted);text-align:center}.toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24392d;color:#fff;padding:12px 18px;border-radius:12px;z-index:5;max-width:90%;text-align:center}
+@media(max-width:600px){.panel{padding:16px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.saved-row{flex-wrap:wrap}.saved-row .info{min-width:55%}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Cook<span>Share</span> / Recipe Upload</div><a class="btn" href="recipe-details.html">View recipes</a></div></header>
+<main>
+<div class="intro"><h1>Upload a Recipe</h1><p>Add recipe details, upload an image and save it in this browser's LocalStorage.</p></div>
+<section class="panel">
+<h2 id="heading">Add new recipe</h2>
+<form id="form">
+<input type="hidden" id="editId">
+<div class="form-grid">
+<div class="field full"><label for="name">Recipe name *</label><input id="name" required maxlength="90" placeholder="e.g. Creamy tomato pasta"></div>
+<div class="field full"><label for="description">Short description</label><textarea id="description" maxlength="500" placeholder="What makes this recipe special?"></textarea></div>
+<div class="field"><label for="time">Cooking time (minutes) *</label><input id="time" type="number" min="1" max="1440" required placeholder="30"></div>
+<div class="field"><label for="servings">Servings *</label><input id="servings" type="number" min="1" max="100" required placeholder="2"></div>
+<div class="field full"><label for="image">Recipe image</label><input id="image" type="file" accept="image/*"><p class="help">Select an image under 1.5 MB. When editing, leave this empty to keep the current image.</p><img id="preview" class="preview" alt="Selected recipe preview"></div>
+<div class="field full"><label for="ingredients">Ingredients * (one per line)</label><textarea id="ingredients" required placeholder="200 g pasta&#10;2 tomatoes&#10;1 tbsp olive oil"></textarea></div>
+<div class="field full"><label for="instructions">Step-by-step instructions * (one step per line)</label><textarea id="instructions" required placeholder="Boil the pasta until tender.&#10;Prepare the sauce in a pan.&#10;Mix together and serve."></textarea></div>
+</div>
+<div class="actions"><button id="save" type="submit">Save recipe</button><button id="clear" class="secondary" type="button">Clear form</button></div>
+</form>
+</section>
+<section class="panel saved"><h2>Saved recipes</h2><div id="savedList"></div></section>
+</main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const KEY="cookshare_member3_recipes_v1",$=id=>document.getElementById(id);let recipes=[],imageData="",toastTimer;
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2800)}
+function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||"[]");recipes=Array.isArray(data)?data:[]}catch{recipes=[]}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(recipes));return true}catch{notify("Browser storage full. Try a smaller image.");return false}}
+function lines(value){return value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function clearForm(){ $("form").reset();$("editId").value="";imageData="";$("preview").src="";$("preview").style.display="none";$("heading").textContent="Add new recipe";$("save").textContent="Save recipe"}
+function render(){const box=$("savedList");box.innerHTML=recipes.length?recipes.map(r=>`<div class="saved-row"><img src="${r.image||'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" fill="#edf2ec"/><text x="50%" y="60%" text-anchor="middle" font-size="35">🍲</text></svg>')}" alt=""><div class="info"><strong>${esc(r.name)}</strong><small>${esc(r.time)} min · ${esc(r.servings)} servings</small></div><button type="button" class="secondary" data-edit="${esc(r.id)}">Edit</button><button type="button" class="danger" data-delete="${esc(r.id)}">Delete</button></div>`).join(""):'<div class="empty">No recipes saved yet.</div>'}
+$("image").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){notify("Choose an image file.");e.target.value="";return}if(file.size>1.5*1024*1024){notify("Image must be under 1.5 MB.");e.target.value="";return}const reader=new FileReader();reader.onload=()=>{imageData=reader.result;$("preview").src=imageData;$("preview").style.display="block"};reader.onerror=()=>notify("Could not read image.");reader.readAsDataURL(file)});
+$("form").addEventListener("submit",e=>{e.preventDefault();if(!$("form").reportValidity())return;const id=$("editId").value||("recipe-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8));const old=recipes.find(r=>r.id===id);const recipe={id,name:$("name").value.trim(),description:$("description").value.trim(),time:Number($("time").value),servings:Number($("servings").value),image:imageData||(old&&old.image)||"",ingredients:lines($("ingredients").value),instructions:lines($("instructions").value)};if(!recipe.ingredients.length||!recipe.instructions.length){notify("Enter at least one ingredient and one instruction.");return}const index=recipes.findIndex(r=>r.id===id);if(index<0)recipes.unshift(recipe);else recipes[index]=recipe;if(!persist()){if(index<0)recipes.shift();else recipes[index]=old;return}render();clearForm();notify(index<0?"Recipe saved.":"Recipe updated.")});
+function edit(id){const r=recipes.find(x=>x.id===id);if(!r)return;$("editId").value=r.id;$("name").value=r.name;$("description").value=r.description||"";$("time").value=r.time;$("servings").value=r.servings;$("ingredients").value=(r.ingredients||[]).join("\n");$("instructions").value=(r.instructions||[]).join("\n");imageData=r.image||"";if(imageData){$("preview").src=imageData;$("preview").style.display="block"}else $("preview").style.display="none";$("heading").textContent="Edit recipe";$("save").textContent="Update recipe";window.scrollTo({top:0,behavior:"smooth"})}
+$("savedList").addEventListener("click",e=>{const eb=e.target.closest("[data-edit]"),db=e.target.closest("[data-delete]");if(eb)edit(eb.dataset.edit);if(db){const r=recipes.find(x=>x.id===db.dataset.delete);if(!r||!confirm(`Delete "${r.name}"?`))return;const old=recipes;recipes=recipes.filter(x=>x.id!==r.id);if(persist()){render();notify("Recipe deleted.")}else recipes=old}});
+$("clear").addEventListener("click",clearForm);load();render();
+</script>
+</body></html>
